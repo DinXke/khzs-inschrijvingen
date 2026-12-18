@@ -1,18 +1,10 @@
-"""Bouwt de documentatie opnieuw: verse screenshots van de Django-app + PDF's per rol.
-De screenshots van schermen die enkel in de WordPress-plugin bestaan (wp-*.png) maakt docs/demo_screenshots.py.
+"""Bouwt de PDF's van de documentatie (per rol, onepagers en de volledige bundel) uit docs/bronnen/*.md.
 
 Gebruik (vanuit de projectmap):  .venv/bin/python docs/build.py   (Windows: .venv/Scripts/python docs/build.py)
-Met --pdf worden enkel de PDF's opnieuw gemaakt, met de bestaande screenshots.
-Vereist: playwright + chromium (.venv/bin/python -m playwright install chromium) en markdown.
-Draait de app tijdelijk met een lege demo-database; je eigen db.sqlite3 blijft onaangeroerd.
+Vereist: playwright + chromium (.venv/bin/python -m playwright install chromium) en markdown (docs/requirements.txt).
+De screenshots in docs/screenshots/ maak je vooraf met docs/demo_screenshots.py, op een lokale demo van de plugin.
 """
-import os
 import re
-import subprocess
-import sys
-import tempfile
-import time
-import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -23,74 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 SHOTS = DOCS / "screenshots"
 PDF = DOCS / "pdf"
-POORT = 8799
-URL = f"http://127.0.0.1:{POORT}"
-WACHTWOORD = "demo"
-GSM = {"width": 390, "height": 844}
-PC = {"width": 1280, "height": 860}
 
-# (bestandsnaam, account, pad, toestel, thema, actie vóór de screenshot)
-# De schermen die enkel in de WordPress-plugin bestaan (wp-*.png), maakt docs/demo_screenshots.py.
-SCREENSHOTS = [
-    ("aanmelden", None, "/account/login/", GSM, "light", None),
-    ("registreren", None, "/registreren/", GSM, "light", None),
-    ("welkom-zelf", "nieuw1", "/welkom/?stap=zelf", GSM, "light", None),
-    ("welkom-kinderen", "nieuw1", "/welkom/?stap=kinderen", GSM, "light", None),
-    ("welkom-staf", "nieuw1", "/welkom/?stap=staf", GSM, "light", None),
-    ("zwemmer-wedstrijden", "zwemmer1", "/wedstrijden/", GSM, "light", None),
-    ("zwemmer-wedstrijd", "zwemmer1", "/wedstrijd/1/?zwemmer=1", GSM, "light", None),
-    ("zwemmer-mijn-zwemmers", "zwemmer1", "/zwemmers/", GSM, "light", None),
-    ("zwemmer-programma", "zwemmer1", "/wedstrijd/1/?zwemmer=1", GSM, "light", "programma"),
-    ("zwemmer-profiel", "zwemmer1", "/zwemmers/1/", GSM, "light", None),
-    ("zwemmer-ploegen", "zwemmer1", "/zwemmers/2/", GSM, "light", "ploegen"),
-    ("zwemmer-delen", "zwemmer1", "/zwemmers/1/", GSM, "light", "koppelcode"),
-    ("zwemmer-meldingen", "zwemmer1", "/meldingen/", GSM, "light", None),
-    ("zwemmer-rollen", "zwemmer2", "/rollen/", GSM, "light", None),
-    ("zwemmer-mijn-gegevens", "zwemmer1", "/privacy/mijn-gegevens/", GSM, "light", None),
-    ("zwemmer-donker", "zwemmer1", "/wedstrijd/1/?zwemmer=1", GSM, "dark", None),
-    ("trainer-nakijken", "trainer1", "/wedstrijd/4/nakijken/", PC, "light", None),
-    ("trainer-overzicht", "trainer1", "/wedstrijd/4/overzicht/", PC, "light", None),
-    ("secretaris-finaliseren", "sportsec1", "/wedstrijd/4/nakijken/?status=goedgekeurd", PC, "light", "finaal"),
-    ("trainer-wijzigen", "trainer1", "/wedstrijd/1/?zwemmer=1", PC, "light", "programma"),
-    ("trainer-gsm", "trainer1", "/wedstrijd/1/nakijken/", GSM, "dark", None),
-    ("trainer-ploegen", "trainer1", "/ploegen/", GSM, "light", None),
-    ("secretaris-wedstrijden", "sportsec1", "/wedstrijden/", PC, "light", None),
-    ("secretaris-upload", "sportsec1", "/wedstrijd/nieuw/", PC, "light", None),
-    ("secretaris-instellingen", "sportsec1", "/wedstrijd/1/instellingen/", PC, "light", None),
-    ("secretaris-gebruikers", "sportsec1", "/gebruikers/", PC, "light", None),
-    ("secretaris-donker", "sportsec1", "/wedstrijd/1/instellingen/", PC, "dark", None),
-    ("bestuur-ploegen", "bestuur1", "/ploegen/", PC, "light", None),
-    ("trainer-uitslagen", "trainer1", "/zwemmers/uitslagen/", PC, "light", None),
-    ("beheerder-backup", "admin", "/backup/", PC, "light", None),
-]
-
-# Extra demodata voor de screenshots: ploegen met aanvragen, een bestuurder, een rolaanvraag en een nieuw account
-# dat het stappenplan nog moet doorlopen. Draait na `manage.py demodata`, enkel in de tijdelijke database.
-EXTRA_DEMODATA = """
-from django.contrib.auth.models import User
-from django.utils import timezone
-from inschrijvingen.models import Ploeg, PloegLid, Profiel, Rolaanvraag, Zwemmer
-from inschrijvingen.rollen import zet_rollen
-nu = timezone.now()
-ann, bram_u = User.objects.get(username="zwemmer1"), User.objects.get(username="zwemmer2")
-t1, t2 = User.objects.get(username="trainer1"), User.objects.get(username="trainer2")
-zet_rollen(ann, ["ouder"])
-a = Ploeg.objects.create(naam="Competitie A", beschrijving="Provinciale en nationale wedstrijden")
-b = Ploeg.objects.create(naam="Competitie B", beschrijving="Regiocup en clubwedstrijden")
-Ploeg.objects.create(naam="Masters", beschrijving="Volwassen wedstrijdzwemmers")
-Ploeg.objects.create(naam="Zwemschool groep 3", beschrijving="Leren crawlen en rugcrawl", soort=Ploeg.ZWEMSCHOOL)
-a.trainers.add(t1); b.trainers.add(t1, t2)
-lien, noor = Zwemmer.objects.get(voornaam="Lien"), Zwemmer.objects.get(voornaam="Noor")
-bram = Zwemmer.objects.get(account=bram_u)
-for z, p in ((lien, a), (bram, a)):
-    PloegLid.objects.create(zwemmer=z, ploeg=p, status=PloegLid.GOEDGEKEURD, behandeld_door=t1, behandeld_op=nu, gelezen=True)
-PloegLid.objects.create(zwemmer=noor, ploeg=b, status=PloegLid.OPEN, aangevraagd_door=ann)
-Rolaanvraag.objects.create(user=bram_u, rol=Profiel.TRAINER_ZWEMSCHOOL, motivatie="Ik help op zaterdag bij groep 3")
-for naam, vn, nm, rollen in (("bestuur1", "Bart", "Claes", [Profiel.BESTUURDER]), ("nieuw1", "Eva", "Wouters", [])):
-    u = User.objects.create_user(naam, f"{naam}@demo.khzs.be", "demo", first_name=vn, last_name=nm)
-    Profiel.objects.get_or_create(user=u)
-    zet_rollen(u, rollen)
-"""
 
 DOCUMENTEN = [
     ("handleiding-zwemmer", "Handleiding zwemmers & ouders"),
@@ -104,70 +29,6 @@ DOCUMENTEN = [
     ("technisch", "Technische documentatie"),
 ]
 BUNDEL = "KHZS-Leden-documentatie"
-
-
-def start_server(tmp):
-    env = {**os.environ, "DATABASE_URL": f"sqlite:///{tmp}/docs.sqlite3", "DJANGO_DEBUG": "1",
-           "DJANGO_MEDIA_ROOT": f"{tmp}/media", "VAPID_FILE": f"{tmp}/vapid.pem"}
-    py = sys.executable
-    for cmd in (["migrate", "-v0"], ["demodata"]):
-        subprocess.run([py, "manage.py", *cmd], cwd=ROOT, env=env, check=True, capture_output=True)
-    subprocess.run([py, "manage.py", "shell", "-c", EXTRA_DEMODATA], cwd=ROOT, env=env, check=True, capture_output=True)
-    proc = subprocess.Popen([py, "manage.py", "runserver", str(POORT), "--noreload"], cwd=ROOT, env=env,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(50):
-        try:
-            urllib.request.urlopen(URL + "/account/login/")
-            return proc
-        except OSError:
-            time.sleep(0.2)
-    proc.kill()
-    raise SystemExit("server start niet")
-
-
-def maak_screenshots(browser):
-    SHOTS.mkdir(parents=True, exist_ok=True)
-    contexten = {}
-    for naam, wie, pad, toestel, thema, actie in SCREENSHOTS:
-        sleutel = (wie, toestel["width"], thema)
-        if sleutel not in contexten:
-            ctx = browser.new_context(viewport=toestel, device_scale_factor=2, color_scheme=thema,
-                                      service_workers="block", locale="nl-BE")
-            if wie:
-                p = ctx.new_page()
-                p.goto(URL + "/account/login/")
-                p.fill("#id_username", wie)
-                p.fill("#id_password", WACHTWOORD)
-                p.click("form button")
-                p.wait_for_load_state("networkidle")
-                if "/account/login/" in p.url:
-                    raise SystemExit(f"aanmelden als {wie} mislukt")
-                p.close()
-            contexten[sleutel] = ctx
-        page = contexten[sleutel].new_page()
-        page.goto(URL + pad)
-        page.evaluate(f"document.documentElement.dataset.theme = '{thema}'")
-        page.evaluate("document.querySelectorAll('.melding.success, .melding.info').forEach(e => e.remove())")
-        if actie == "ploegen":
-            page.evaluate("[...document.querySelectorAll('h2')].find(h => h.textContent.includes('Ploegen'))"
-                          "?.scrollIntoView({block: 'start'}); window.scrollBy(0, -90)")
-        if actie == "koppelcode":
-            page.click("form[action$='/delen/'] button")
-            page.wait_for_load_state("networkidle")
-            page.evaluate("document.querySelectorAll('main > .melding').forEach(e => e.remove())")
-            page.evaluate("[...document.querySelectorAll('h2')].find(h => h.textContent.includes('Ouders'))"
-                          "?.scrollIntoView({block: 'start'}); window.scrollBy(0, -90)")
-        if actie == "finaal":
-            page.evaluate("document.querySelector('.finaal').scrollIntoView({block: 'start'}); window.scrollBy(0, -80)")
-        if actie == "programma":
-            page.evaluate("document.querySelector('h2')?.scrollIntoView({block: 'start'}); window.scrollBy(0, -80)")
-        page.wait_for_timeout(150)
-        page.screenshot(path=SHOTS / f"{naam}.png")
-        page.close()
-        print("  screenshot", naam)
-    for ctx in contexten.values():
-        ctx.close()
-
 
 CSS = """
 @page { size: A4; margin: 14mm 14mm 18mm; }
@@ -227,13 +88,6 @@ blockquote p { margin: 0; }
 .drie { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: start; break-inside: avoid; }
 .drie img { max-height: 84mm; width: auto; max-width: 100%; }
 
-/* Onderdelen die enkel in de WordPress-plugin bestaan */
-.wp { border-left: 5px solid #2f6fb3; background: #eef4fb; border-radius: 0 10px 10px 0; padding: 2px 14px 4px; margin: 10px 0; }
-.wp::before { content: "Enkel in de WordPress-plugin"; display: inline-block; margin-top: 8px; font-size: 8pt; font-weight: 700;
-  letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #2f6fb3; border-radius: 6px; padding: 2px 8px; }
-h2.wp-kop::after { content: "WordPress"; margin-left: 8px; font-size: 7.5pt; font-style: normal; font-weight: 700; vertical-align: middle;
-  color: #fff; background: #2f6fb3; border-radius: 6px; padding: 2px 7px; }
-
 /* Onepagers: kaartjes */
 .onepager h2 { margin-top: 12px; }
 .onepager p > img[alt^="pc"]:only-child { max-height: 46mm; }
@@ -272,7 +126,7 @@ def render(slug, titel, logo_uri):
 
 def maak_pdfs(browser):
     PDF.mkdir(parents=True, exist_ok=True)
-    logo = (ROOT / "static" / "img" / "logo.png").as_uri()
+    logo = (ROOT / "wordpress" / "khzs-leden" / "assets" / "img" / "logo.png").as_uri()
     page = browser.new_page()
     delen = []
     voet = ('<div style="font-size:7.5pt;color:#5d6d77;width:100%;padding:0 15mm;display:flex;justify-content:space-between">'
@@ -308,28 +162,11 @@ def maak_pdfs(browser):
              margin={"top": "16mm", "bottom": "18mm"})
     tmp.unlink()
     print("  pdf", BUNDEL)
-
-
 def main():
-    if "--pdf" in sys.argv:  # enkel de PDF's, met de bestaande screenshots
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            maak_pdfs(browser)
-            browser.close()
-        return
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        proc = start_server(tmp)
-        try:
-            with sync_playwright() as pw:
-                browser = pw.chromium.launch()
-                print("Screenshots…")
-                maak_screenshots(browser)
-                print("PDF's…")
-                maak_pdfs(browser)
-                browser.close()
-        finally:
-            proc.terminate()
-            proc.wait()  # Windows: anders blijft de sqlite-database in gebruik
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        maak_pdfs(browser)
+        browser.close()
 
 
 if __name__ == "__main__":

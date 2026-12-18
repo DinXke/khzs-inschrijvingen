@@ -4,7 +4,7 @@ Eén plugin **KHZS Leden** met een gedeelde kern en modules:
 
 | Module | Wat |
 |---|---|
-| **Inschrijvingen** | De inschrijvingsapp, die hetzelfde werkt als de Django-versie: Lenex-import en -export, inschrijven, nakijken, finaliseren, Excel, uitslagen |
+| **Inschrijvingen** | Wedstrijdinschrijvingen: Lenex-import en -export, inschrijven, nakijken, finaliseren, Excel, uitslagen |
 | **Trainers** | Trainingsrooster met ploegen, seizoenen en verlof; eigen schema, afmelden en vervangen; *Was je aanwezig?*; kalender; uren, tarieven en verloning; aanwezigheid van zwemmers met statistiek |
 | **Communicatie** | Berichten zoals WhatsApp en Discord: secties, kanalen per ploeg en per wedstrijd, threads, vastgepinde berichten, aankondigingen en hulpvragen met inschrijving |
 
@@ -45,7 +45,7 @@ De plugin haalt nieuwe versies zelf op uit de GitHub-releases van deze repo (`in
 Een nieuwe versie uitbrengen (releaseprocedure):
 
 1. Verhoog de versie in `khzs-leden/khzs-leden.php`, zowel op de regel `Version:` als bij `const VERSIE` (nu `2.0.0`).
-2. Laat de e2e-tests slagen en merge naar `main` (na akkoord: `main` gaat ook automatisch naar de Django-server en de demo).
+2. Laat de e2e-tests slagen en merge naar `main` (na akkoord: de demo neemt `main` automatisch over).
 3. `git tag plugin-v2.1.0 && git push origin plugin-v2.1.0`
 
 De GitHub Action `.github/workflows/plugin-release.yml` controleert dan of de versies kloppen, bouwt `khzs-leden.zip` met `bouw.sh` en maakt de release. Enkel releases met een tag `plugin-v…` en de bijlage `khzs-leden.zip` tellen mee. Concepten en pre-releases worden genegeerd. De plugin vraagt de laatste release hoogstens om de 6 uur op bij GitHub.
@@ -279,17 +279,6 @@ De demo staat op **https://khzs.be/leden-demo/**, maar draait op een **aparte Wo
   Een demo-account komt dus niet in wp-admin of in de gewone app.
 - In de demo kan je **geen backup terugzetten** en **niet zelf registreren**. Zo komen er geen echte gegevens in de demo.
 
-## Overstappen vanuit de Django-versie
-
-```bash
-python manage.py export_wordpress --uit hzs-backup-export.zip
-```
-
-Daarna in de app (als WordPress-beheerder): **Backup → Backup terugzetten**, kies de zip en typ `HERSTEL`.
-- Alle gegevens, bestanden, rollen en voorkeuren komen mee.
-- Ontbrekende accounts worden aangemaakt, en **bestaande wachtwoorden blijven werken**.
-- Toestellen moeten pushmeldingen opnieuw aanzetten.
-
 ## Privacy (AVG)
 
 De app heeft een privacyverklaring op `/leden/privacy/`, voor iedereen leesbaar (ook zonder aanmelden) en gelinkt vanaf *Aanmelden*, *Profiel aanmaken* en *Uitleg*.
@@ -313,12 +302,12 @@ De app heeft een privacyverklaring op `/leden/privacy/`, voor iedereen leesbaar 
   - afgesloten accounts na hun bewaartermijn.
 - **Cookies**: de app zet enkel strikt noodzakelijke cookies (aanmelden van WordPress, `khzs_f` voor een melding na afmelden, in de demo `khzs_demo_sessie`) en gebruikt de lokale opslag voor het thema en voor ‘Niet nu’ bij de installatiemelding. Er zijn geen trackers of statistieken, dus er is geen cookiebanner nodig voor de app. **De rest van de website** (thema, andere plugins, bv. statistieken of ingesloten video's) kan wel cookies zetten waarvoor toestemming nodig is: dat valt buiten de plugin.
 
-## Verschillen met de Django-versie
+## Goed om te weten
 
 - Accounts en "wachtwoord vergeten" lopen via WordPress.
 - Geplande taken (herinneringen 08:00, backup 02:30, de vraag *Was je aanwezig?* elk kwartier) gebruiken WP-Cron. Op een rustige site stel je best een echte cron in die `wp-cron.php` oproept.
 - De backup bevat de gegevens van de app, niet de WordPress-accounts zelf.
-- Je werkt de plugin bij door een nieuwe zip te uploaden; de automatische updates via git in `deploy/` gelden niet.
+- Een backup uit de vroegere Django-versie kan nog teruggezet worden (oude wachtwoorden worden bij de eerste aanmelding omgezet), maar de Django-app is uit de repo gehaald.
 
 ## Opbouw
 

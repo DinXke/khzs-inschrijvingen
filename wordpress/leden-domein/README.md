@@ -83,7 +83,6 @@ Doe het in deze volgorde. Verwijder je eerst de Worker, dan verwijst `khzs.be/le
 
 - **Cache**: de app stuurt `no-cache` mee. Staat er in Cloudflare een regel *Cache Everything* voor khzs.be, sluit dan `/leden/*` uit.
 - **Aantal verzoeken**: het gratis plan van Workers laat 100.000 verzoeken per dag toe. De app op de gsm haalt de assets uit haar cache, dus voor een club is dat ruim voldoende.
-- **De Django-versie** (`inschrijvingen.khzs.be`) staat hier los van.
 
 ## Lokaal testen
 

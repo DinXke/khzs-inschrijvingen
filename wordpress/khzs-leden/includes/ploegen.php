@@ -1,8 +1,7 @@
 <?php
 /**
  * Ploegen (A-groep, B-groep, masters…). Een zwemmer zit in één of meer ploegen. De zwemmer of ouder vraagt een ploeg
- * aan; een trainer van die ploeg, een bestuurder, sportsecretaris of beheerder keurt goed of af. Zelfde werking als
- * inschrijvingen/ploegen.py in de Django-versie.
+ * aan; een trainer van die ploeg, een bestuurder, sportsecretaris of beheerder keurt goed of af.
  *
  * ploeg_accounts() en ploeg_lezers() bepalen wie bij een ploeg hoort, zodat een latere communicatiemodule iedereen
  * enkel de berichten van zijn eigen ploegen kan tonen. Trainers van de competitie, bestuur, secretariaat en beheer zien

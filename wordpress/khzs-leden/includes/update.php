@@ -11,7 +11,7 @@ namespace KHZS;
 
 defined('ABSPATH') || exit;
 
-const UPDATE_REPO = 'DinXke/khzs-inschrijvingen'; // GitHub verwijst door na het hernoemen naar khzs-leden
+const UPDATE_REPO = 'DinXke/khzs-leden';
 const UPDATE_TAG = 'plugin-v';
 const UPDATE_ZIP = 'khzs-leden.zip';
 

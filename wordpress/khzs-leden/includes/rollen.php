@@ -1,8 +1,8 @@
 <?php
 /**
  * Rollen: een account kan meerdere rollen hebben (bv. ouder én trainer). Een lid vraagt een rol aan; een bestuurder,
- * sportsecretaris of beheerder keurt goed, keurt af (met reden) of geeft een andere rol. Zelfde werking als
- * inschrijvingen/rollen.py in de Django-versie. De rollen zelf staan in kern.php.
+ * sportsecretaris of beheerder keurt goed, keurt af (met reden) of geeft een andere rol.
+ * De rollen zelf staan in kern.php.
  */
 
 namespace KHZS;

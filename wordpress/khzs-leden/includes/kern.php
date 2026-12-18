@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
 // TRAINER_ZWEMSCHOOL ziet geen wedstrijdzaken, enkel trainingen, uren en de ploegen van de zwemschool.
 const ZWEMMER = 'zwemmer', OUDER = 'ouder', TRAINER = 'trainer', TRAINER_ZWEMSCHOOL = 'trainer_zwemschool', SECRETARIS = 'secretaris', BESTUURDER = 'bestuurder', BEHEERDER = 'beheerder';
 // Volgorde = van hoog naar laag; de eerste rol die een account heeft, is de hoofdrol.
-// Een nieuwe rol: hier toevoegen, en in de groepen hieronder als ze rechten geeft (zelfde als Profiel.ROLLEN in Django).
+// Een nieuwe rol: hier toevoegen, en in de groepen hieronder als ze rechten geeft.
 const ROLLEN = [BEHEERDER => 'Beheerder', SECRETARIS => 'Sportsecretaris', TRAINER => 'Trainer competitie',
     TRAINER_ZWEMSCHOOL => 'Trainer zwemschool', BESTUURDER => 'Bestuurder',
     OUDER => 'Ouder', ZWEMMER => 'Zwemmer'];

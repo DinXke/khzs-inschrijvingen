@@ -1,8 +1,6 @@
 # Handleiding trainers
 
-Als trainer volg je je ploeg op: je keurt ploegaanvragen goed en, bij de competitie, kijk je de inschrijvingen voor wedstrijden na. In de WordPress-versie van de app duid je ook je trainingen, je aanwezigheid en die van je zwemmers aan. De app werkt op pc en op gsm.
-
-> Onderdelen in een **blauw kader** bestaan enkel in de **WordPress-versie** van de app (op de website van de club): trainingen, uren, aanwezigheid van zwemmers en berichten.
+Als trainer volg je je ploeg op: je keurt ploegaanvragen goed en, bij de competitie, kijk je de inschrijvingen voor wedstrijden na. Je duidt ook je trainingen, je aanwezigheid en die van je zwemmers aan. De app werkt op pc en op gsm.
 
 ## 1. Rol trainer: competitie of zwemschool
 
@@ -10,10 +8,11 @@ Er zijn twee rollen voor trainers. Wie beide doet, vraagt beide rollen aan.
 
 | Rol | Ziet en doet |
 |---|---|
-| **Trainer competitie** | wedstrijden, inschrijvingen nakijken en aanpassen, uitslagen, alle ploegen; in WordPress ook trainingen en berichten van de competitie |
-| **Trainer zwemschool** | geen wedstrijden; de ploegen van de zwemschool en de eigen ploegen; in WordPress ook trainingen en berichten van de zwemschool |
+| **Trainer competitie** | wedstrijden, inschrijvingen nakijken en aanpassen, uitslagen, alle ploegen, trainingen en berichten van de competitie |
+| **Trainer zwemschool** | geen wedstrijden; de ploegen van de zwemschool en de eigen ploegen, trainingen en berichten van de zwemschool |
 
 Zo vraag je de rol aan:
+
 1. Maak een account aan via **Maak een profiel aan**.
 2. Duid in het stappenplan bij **Help je mee bij de club?** *Trainer competitie* en/of *Trainer zwemschool* aan, met eventueel een toelichting (bv. *trainer van de B-groep*). Later kan dat ook via **Meldingen → Mijn rollen**.
 3. Het bestuur keurt je aanvraag goed. Je krijgt een melding en ziet daarna de extra menu's.
@@ -125,8 +124,6 @@ Volgen twee ouders dezelfde zwemmer (bv. gescheiden ouders)? Normaal maakt een o
 
 ## 11. Je trainingen
 
-<div class="wp" markdown="1">
-
 Onder **Trainingen** (*Mijn trainingen*) staan je trainingen van de komende weken.
 
 - **Eigen schema**: duid aan welke trainingen je normaal geeft, met een datum *vanaf* (starten) of *niet meer vanaf* (stoppen).
@@ -148,11 +145,7 @@ Onder **Trainingen** (*Mijn trainingen*) staan je trainingen van de komende weke
 
 </div>
 
-</div>
-
 ## 12. Aanwezigheid van je zwemmers
-
-<div class="wp" markdown="1">
 
 Na de training duid je aan wie er was. Elke trainer van de competitie mag dat voor de ploegen van de competitie, elke trainer van de zwemschool voor die van de zwemschool, ook als je niet op die training ingepland stond.
 
@@ -165,11 +158,7 @@ Onder **Trainingen → 🏊 Zwemmers** zie je de statistiek van je ploegen: perc
 
 ![pc statistiek](../screenshots/wp-zwemmers-statistiek.png)
 
-</div>
-
 ## 13. Berichten met je ploeg
-
-<div class="wp" markdown="1">
 
 Onder **Berichten** heeft elke ploeg een eigen kanaal, en elke wedstrijd een thread met de deelnemers en hun ouders (trainers van de zwemschool zien geen wedstrijden of competitiekanalen).
 
@@ -180,8 +169,6 @@ Onder **Berichten** heeft elke ploeg een eigen kanaal, en elke wedstrijd een thr
 - **Aankondigingen**: maak een aankondiging voor de kanalen die je beheert, ook een **vraag naar hulp** met *Ja / Misschien / Nee* en het aantal personen. Wie de vraag maakte, ziet de lijst en downloadt ze als Excel.
 - Berichten van anderen verwijderen kan je in je eigen kanalen (moderatie).
 
-</div>
-
 ## 14. Meldingen, uitleg en onderweg
 
 <div class="naast" markdown="1">
@@ -191,7 +178,7 @@ Alles werkt ook op je gsm, in licht of donker thema. Zet onder **Meldingen** aan
 
 - *Nieuwe inschrijving om na te kijken* (competitie);
 - *Nieuwe ploegaanvraag om te behandelen*;
-- in WordPress: *Was je aanwezig?*, *Je planning is aangepast*, *Training afgelast*, vervangingen en berichten.
+- *Was je aanwezig?*, *Je planning is aangepast*, *Training afgelast*, vervangingen en berichten.
 
 Onder **Uitleg** staan de instructiefilmpjes met gesproken uitleg en ondertitels, samen met de handleidingen als PDF.
 

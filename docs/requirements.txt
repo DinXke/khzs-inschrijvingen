@@ -1,0 +1,3 @@
+# Documentatie: PDF's (docs/build.py) en screenshots van de plugin (docs/demo_screenshots.py)
+playwright
+markdown

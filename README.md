@@ -1,22 +1,19 @@
 # KHZS Leden
 
-Ledenapp (PWA) van de Hasseltse Zwemvereniging Spartacus. De repo bevat twee versies:
+Ledenapp (PWA) van de Hasseltse Zwemvereniging Spartacus, als WordPress-plugin ([`wordpress/khzs-leden/`](wordpress/README.md)). Ze draait op www.khzs.be onder `/leden/`; een [demo](https://khzs.be/leden-demo/) toont alles met verzonnen gegevens.
 
-| Versie | Map | Status |
-|---|---|---|
-| **Django-app** | `inschrijvingen/`, `config/`, `templates/`, `static/`, `deploy/` | in productie op `inschrijvingen.khzs.be` |
-| **WordPress-plugin KHZS Leden** | [`wordpress/`](wordpress/README.md) | klaar, nog niet op www.khzs.be; [demo](https://khzs.be/leden-demo/) |
+Wie verder werkt aan de plugin, leest eerst [`wordpress/OVERDRACHT.md`](wordpress/OVERDRACHT.md).
 
-Beide versies werken voor de inschrijvingen hetzelfde. De plugin heeft daarnaast de modules **Trainers** en **Communicatie** en de synchronisatie met de websitekalender. Wie verder werkt aan de plugin, leest eerst [`wordpress/OVERDRACHT.md`](wordpress/OVERDRACHT.md).
+> Tot december 2026 stond hier ook een aparte Django-app voor de inschrijvingen (`inschrijvingen.khzs.be`). Die is volledig opgegaan in de plugin en uit de repo gehaald; ze staat nog in de git-geschiedenis (laatste versie: tag `django-laatste`).
 
 ## Functies
 
-**Beide versies**
+**Inschrijvingen**
 - **Wedstrijden** (sportsecretaris): Lenex-uitnodiging (.lxf/.lef) uploaden → programma, deadline en limieten worden ingelezen; deadline secretariaat instellen; inschrijvingen exporteren als Lenex + Excel; bijlagen en info per wedstrijd.
 - **Inschrijven** (zwemmers en ouders): interesse / ik doe mee / ik doe niet mee, inschrijven op nummers waarvoor de zwemmer in aanmerking komt; beste tijden via import van uitslagen-Lenexen.
 - **Nakijken** (trainers competitie): goed- en afkeuren, aanpassen, finaliseren, deelname weigeren, overzicht afdrukken.
-- **Meerdere rollen per account**: zwemmer, ouder, trainer competitie, trainer zwemschool, bestuurder, sportsecretaris, beheerder. Leden vragen een rol aan; bestuur, sportsecretariaat en beheer keuren goed, keuren af of geven een andere rol (`inschrijvingen/rollen.py`).
-- **Ploegen** (competitie of zwemschool): de zwemmer of ouder kiest, een trainer van de ploeg of het bestuur keurt goed. Trainers en bestuur zien alle ploegen, leden enkel de hunne (`inschrijvingen/ploegen.py`). Een trainer van de zwemschool ziet geen wedstrijden.
+- **Meerdere rollen per account**: zwemmer, ouder, trainer competitie, trainer zwemschool, bestuurder, sportsecretaris, beheerder. Leden vragen een rol aan; bestuur, sportsecretariaat en beheer keuren goed, keuren af of geven een andere rol.
+- **Ploegen** (competitie of zwemschool): de zwemmer of ouder kiest, een trainer van de ploeg of het bestuur keurt goed. Trainers en bestuur zien alle ploegen, leden enkel de hunne. Een trainer van de zwemschool ziet geen wedstrijden.
 - **Registratie in stappen** (`/welkom/`): eerst het account, daarna *Zwem je zelf?*, *Heb je kinderen die zwemmen?* (met ploeg of koppelcode) en *Help je mee bij de club?*.
 - **Zwemmer delen** met meerdere accounts (bv. gescheiden ouders) via een koppelcode.
 - **Pushmeldingen** (Web Push, per soort instelbaar): nieuwe wedstrijd, inschrijvingen open, deadline, wijziging door de club, aanvragen voor een rol of ploeg.
@@ -25,7 +22,7 @@ Beide versies werken voor de inschrijvingen hetzelfde. De plugin heeft daarnaast
 
 Deadline zwemmers = deadline organisator − dagen secretariaat − dagen trainer.
 
-**Enkel in de WordPress-plugin**
+**Trainers, communicatie en website**
 - **Trainers**: rooster met ploegen, seizoenen en verlof per ploeg; eigen schema, afmelden en vervangen; *Was je aanwezig?* na elke training; kalender per dag, week en maand; uren en verloning (penningmeester); aanwezigheid van zwemmers aanduiden, met statistiek en Excel.
 - **Communicatie** (*Berichten*): secties → kanalen (per ploeg, per wedstrijd) → threads, vastpinnen, @vermelden, aankondigingen (*Informatief*, *Dringend*, *Aankondiging*, *Vraag naar hulp* met Ja/Misschien/Nee en aantal personen), voor een of meer kanalen tegelijk.
 - **Websitekalender**: wedstrijden synchroon met The Events Calendar.
@@ -40,30 +37,24 @@ PDF's met screenshots per rol (bron: `docs/bronnen/*.md`):
 - Onepagers: [zwemmers & ouders](docs/pdf/onepager-zwemmer.pdf) · [trainers](docs/pdf/onepager-trainer.pdf) · [sportsecretaris](docs/pdf/onepager-sportsecretaris.pdf)
 - [Technische documentatie](docs/pdf/technisch.pdf) · [WordPress-plugin](wordpress/README.md) · [Overdracht](wordpress/OVERDRACHT.md)
 
-Instructiefilmpjes met voice-over: [zwemmers & ouders](docs/video/zwemmer.mp4) · [trainers](docs/video/trainer.mp4) · [sportsecretaris](docs/video/sportsecretaris.mp4). Ze tonen nog de registratie van vóór het stappenplan en niets van rollen, ploegen of de modules van de plugin.
+Instructiefilmpjes met voice-over: [zwemmers & ouders](docs/video/zwemmer.mp4) · [trainers](docs/video/trainer.mp4) · [sportsecretaris](docs/video/sportsecretaris.mp4). Ze tonen nog de eerste versie van de app (registratie van vóór het stappenplan, geen rollen, ploegen of modules) en moeten opnieuw opgenomen worden op de demo.
 
-Opnieuw bouwen: `.venv/bin/python docs/build.py` (screenshots van de Django-app + PDF's), `docs/demo_screenshots.py` (schermen van de plugin, van een lokale demo) en `docs/video.py` (filmpjes). Op Windows: `.venv\Scripts\python` met `PYTHONUTF8=1`.
+Opnieuw bouwen: maak de schermen met `docs/demo_screenshots.py` (op een lokale demo, zie `wordpress/demo/`) en daarna de PDF's met `docs/build.py`. Vereisten: `pip install -r docs/requirements.txt` en `python -m playwright install chromium`. Op Windows met `PYTHONUTF8=1`.
 
 | | |
 |---|---|
 | ![](docs/screenshots/zwemmer-wedstrijd.png) | ![](docs/screenshots/wp-berichten.png) |
 
-## Lokaal draaien (Django)
+## Ontwikkelen en testen
 
-```bash
-uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements-dev.txt
-.venv/bin/python -m playwright install chromium   # enkel voor docs en filmpjes
-.venv/bin/python manage.py migrate
-DJANGO_DEBUG=1 .venv/bin/python manage.py demodata   # demo-accounts (wachtwoord demo), zie docs/bronnen/technisch.md
-.venv/bin/python manage.py runserver
-.venv/bin/python manage.py test inschrijvingen       # 125 tests
-```
+- Lokale testsite met WordPress: `wordpress/tests/testsite.sh` (zie [`wordpress/README.md`](wordpress/README.md#testen)).
+- Tests: `KHZS_URL=http://localhost:8080 python3 wordpress/tests/test_e2e.py` (152 end-to-endtests).
+- Zip om te uploaden: `wordpress/bouw.sh`.
 
-De WordPress-plugin test je met een lokale testsite: zie [`wordpress/README.md`](wordpress/README.md#testen) (152 end-to-endtests).
+## Release
 
-## Productie (Django)
+1. Verhoog de versie in `wordpress/khzs-leden/khzs-leden.php` (kopregel `Version:` én `const VERSIE`) en merge naar `main`.
+2. `git tag plugin-vX.Y.Z && git push origin plugin-vX.Y.Z`.
+3. `.github/workflows/plugin-release.yml` maakt de release met `khzs-leden.zip`. Sites met automatische updates installeren ze zelf (binnen 6 uur).
 
-Debian 12 LXC met Postgres, gunicorn, nginx en cloudflared (`deploy/`).
-De container haalt elke 10 minuten nieuwe commits op `main` op en installeert ze (`deploy/auto_update.sh`),
-met terugrol bij een mislukte update. **Werk dus altijd op een branch en merge pas na akkoord.**
-Het allereerste account dat zich registreert, wordt sportsecretaris.
+De demo op `khzs.be/leden-demo/` volgt `main` automatisch (`wordpress/demo/`).
