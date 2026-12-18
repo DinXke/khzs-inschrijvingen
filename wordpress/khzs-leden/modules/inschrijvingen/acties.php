@@ -1,5 +1,5 @@
 <?php
-/** Module inschrijvingen: pagina's en acties (één functie per route, zoals de views van de Django-versie). */
+/** Module inschrijvingen: pagina's en acties (één functie per route). */
 
 namespace KHZS;
 

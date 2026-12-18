@@ -1,5 +1,5 @@
 <?php
-/** Formuliervelden in dezelfde opmaak als de Django-versie (div.veld, label, help, errorlist). */
+/** Formuliervelden in een vaste opmaak (div.veld, label, help, errorlist). */
 
 namespace KHZS;
 

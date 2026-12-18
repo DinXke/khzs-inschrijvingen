@@ -1,7 +1,7 @@
 <?php namespace KHZS; defined('ABSPATH') || exit;
 /*
  * Privacyverklaring (AVG). Sjabloon: de club laat de tekst juridisch nakijken. De gegevens van de club komen uit
- * Instellingen → KHZS Leden. Zelfde tekst als templates/privacy.html in Django (plus de module Trainers).
+ * Instellingen → KHZS Leden.
  */
 $_mail = $gegevens['email'] ? '<a href="mailto:' . esc_attr($gegevens['email']) . '">' . e($gegevens['email']) . '</a>' : '';
 $_trainers = module_actief('trainers'); ?>

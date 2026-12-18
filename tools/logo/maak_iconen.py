@@ -3,7 +3,7 @@
 
     python3 tools/logo/maak_iconen.py
 
-Schrijft naar static/img/ (Django) en wordpress/khzs-leden/assets/img/ (plugin).
+Schrijft naar wordpress/khzs-leden/assets/img/.
 Bron: tools/logo/hzs-bron.png (het oorspronkelijke HZS-icoon). Lettertype: Rubik Black Italic (SIL OFL, zie Rubik-OFL.txt).
 """
 import math
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HIER = Path(__file__).resolve().parent
 ROOT = HIER.parent.parent
-DOELEN = [ROOT / "static" / "img", ROOT / "wordpress" / "khzs-leden" / "assets" / "img"]
+DOELEN = [ROOT / "wordpress" / "khzs-leden" / "assets" / "img"]
 LICHT = (0, 159, 224)    # #009FE0
 DONKER = (7, 77, 162)    # #074DA2
 WIT = (255, 255, 255)

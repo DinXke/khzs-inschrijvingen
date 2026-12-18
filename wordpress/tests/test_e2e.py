@@ -1,4 +1,4 @@
-"""End-to-end-tests van de WordPress-plugin, dezelfde scenario's als inschrijvingen/tests/test_alles.py.
+"""End-to-end-tests van de WordPress-plugin.
 
 Vereist een testsite met de plugin en tests/khzs-test-helper.php (als mu-plugin), bv. op http://localhost:8080:
     KHZS_URL=http://localhost:8080 python3 wordpress/tests/test_e2e.py
@@ -22,7 +22,7 @@ import requests
 BASIS = os.environ.get("KHZS_URL", "http://localhost:8080").rstrip("/")
 APP = BASIS + "/leden/"
 HIER = Path(__file__).resolve().parent
-VK = (HIER.parent.parent / "inschrijvingen" / "tests" / "fixtures" / "vk_kb_jeugd.lxf").read_bytes()
+VK = (HIER / "fixtures" / "vk_kb_jeugd.lxf").read_bytes()
 
 OUD = b"""<?xml version="1.0" encoding="ISO-8859-1"?>
 <LENEX version="2.0"><MEETS><MEET name="Clubwedstrijd \xe9t\xe9" city="Gent" course="LCM">
@@ -1719,7 +1719,7 @@ class ZwemmersAanwezigTest(TrainersBasis):
 
 
 class RollenTest(Basis):
-    """Meerdere rollen per account: aanvragen, goedkeuren, afkeuren, een andere rol geven (zoals test_rollen.py in Django)."""
+    """Meerdere rollen per account: aanvragen, goedkeuren, afkeuren, een andere rol geven."""
 
     def setUp(self):
         super().setUp()
@@ -1835,7 +1835,7 @@ class RollenTest(Basis):
 
 
 class PloegenTest(Basis):
-    """Ploegen: aanmaken, aanvragen, goedkeuren of afkeuren, wie ziet wat (zoals test_ploegen.py in Django)."""
+    """Ploegen: aanmaken, aanvragen, goedkeuren of afkeuren, wie ziet wat."""
 
     def setUp(self):
         super().setUp()

@@ -15,7 +15,7 @@
 - **Ploegen** → je ploeg: aanvragen **Goedkeuren** of **Afkeuren**, zwemmers toevoegen of uit de ploeg halen.
 - Een trainer van de zwemschool ziet geen wedstrijden, enkel de ploegen van de zwemschool.
 
-## Trainingen *(WordPress-versie)*
+## Trainingen
 
 - **Trainingen**: je schema, **Kan niet** (collega's krijgen een melding) of **Ik neem over**; kalender per dag, week of maand.
 - Na elke training: pushmelding **Was je aanwezig?** → **✓ Ja** of **✗ Nee**. Enkel bevestigde trainingen tellen voor je uren.

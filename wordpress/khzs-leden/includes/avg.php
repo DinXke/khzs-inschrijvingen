@@ -1,7 +1,7 @@
 <?php
 /**
  * AVG (GDPR): privacyverklaring, akkoord, toestemming van de ouder, mijn gegevens downloaden, account verwijderen
- * en de automatische opkuis. Zelfde werking als inschrijvingen/avg.py in Django; de tekst staat in views/privacy.php.
+ * en de automatische opkuis. De tekst staat in views/privacy.php.
  *
  * Modules haken in met:
  * - filter khzs_mijn_zwemmer ($gegevens, $zwemmer) en khzs_mijn_gegevens ($gegevens, $uid): hun gegevens in de download;
@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
 
 /** Standaardversie van de privacyverklaring; de club kan een nieuwere instellen in wp-admin. */
 const PRIVACY_VERSIE = '2026-11-14';
-// Bewaartermijnen voor de opkuis (zelfde als in Django). De rest blijft zolang het account of de zwemmer bestaat.
+// Bewaartermijnen voor de opkuis. De rest blijft zolang het account of de zwemmer bestaat.
 const MELDINGEN_DAGEN = 365;        // wijzigingen door de club aan een inschrijving
 const AANVRAGEN_DAGEN = 365;        // behandelde rolaanvragen en afgekeurde ploegaanvragen
 const PUSH_ONGEBRUIKT_DAGEN = 365;  // pushabonnementen van accounts die zo lang niet aanmeldden

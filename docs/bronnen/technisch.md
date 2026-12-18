@@ -1,129 +1,134 @@
 # Technische documentatie
 
-De app **KHZS Leden** bestaat in twee versies met dezelfde inschrijvingsregels:
+**KHZS Leden** is een WordPress-plugin (`wordpress/khzs-leden/` in de repo `DinXke/khzs-leden`). Ze draait op de website van de club, op **https://www.khzs.be/leden/**, en bestaat uit een gedeelde kern en drie modules:
 
-| Versie | Waar | Wat |
-|---|---|---|
-| **Django** (deze repo: `inschrijvingen/`, `config/`, `templates/`, `static/`, `deploy/`) | eigen LXC, `https://inschrijvingen.khzs.be`, nu in productie | inschrijvingen, rollen, ploegen, stappenplan, AVG |
-| **WordPress-plugin** (`wordpress/khzs-leden/`) | website van de club, `/leden/` of een eigen domein | hetzelfde, plus de modules *Trainers* en *Communicatie* en de websitekalender (The Events Calendar) |
+| Module | Wat |
+|---|---|
+| **Inschrijvingen** | Wedstrijden: Lenex-import en -export, inschrijven, nakijken, finaliseren, Excel, uitslagen, de websitekalender (The Events Calendar) |
+| **Trainers** | Trainingsrooster met ploegen, seizoenen en verlof; eigen schema, afmelden en vervangen; *Was je aanwezig?*; kalender; uren, tarieven en verloning; aanwezigheid van zwemmers met statistiek |
+| **Communicatie** | Berichten: secties, kanalen per ploeg en per wedstrijd, threads, vastgepinde berichten, aankondigingen en vragen naar hulp |
 
-Dit document gaat over de Django-versie. De plugin staat beschreven in `wordpress/README.md`; de beslissingen en de open punten in `wordpress/OVERDRACHT.md`.
+De werking in detail staat in `wordpress/README.md`; de beslissingen, de stand van zaken en de open punten in `wordpress/OVERDRACHT.md`.
 
 ## Architectuur
 
 | Onderdeel | Keuze |
 |---|---|
-| App | Python 3.11+ / Django 5.1, server-side templates, PWA (manifest + service worker) |
-| Database | PostgreSQL (productie), SQLite (lokaal) |
-| Webserver | gunicorn achter nginx (poort 80 in de container) |
-| Publiek | Cloudflare Tunnel (`cloudflared`) → `https://inschrijvingen.khzs.be` |
-| Hosting | Proxmox LXC (Debian 12) |
-| Push | Web Push met VAPID (`pywebpush`), sleutel in `/opt/khzs/data/vapid.pem` |
+| Platform | WordPress 6.2+ en PHP 8.0+ met de extensies `zip`, `simplexml`, `dom` en `openssl` |
+| Bibliotheken | **geen**: geen Composer en geen andere plugins nodig. De Excel-schrijver (`includes/xlsx.php`) en Web Push zijn zelf geschreven |
+| Gegevens | eigen tabellen met het voorvoegsel `khzs_` (bv. `wp_khzs_zwemmers`, `wp_khzs_tr_…`, `wp_khzs_com_…`), opties en user meta met `khzs_`, opgeladen bestanden in een privémap |
+| Accounts | de gewone WordPress-gebruikers; aanmelden en *wachtwoord vergeten* lopen via WordPress |
+| Weergave | eigen adres `/leden/` met eigen opmaak, los van het thema, zodat de app een PWA blijft (manifest + service worker). `/inschrijvingen/` en `/club/` verwijzen door |
+| Push | Web Push met VAPID (RFC 8292) en aes128gcm-versleuteling (RFC 8291), enkel met OpenSSL (`includes/push.php`). De sleutel staat in de optie `khzs_vapid_pem` |
+| Geplande taken | WP-Cron: backup 02:30, opkuis 03:00, deadline-herinneringen 08:00, *Was je aanwezig?* elk kwartier |
+| Eigen domein | optioneel, bv. `leden.khzs.be`, via een Cloudflare Worker (`wordpress/leden-domein/`) |
+
+> Op een rustige site loopt WP-Cron enkel als er bezoekers zijn. Stel daarom best een echte cron in die `wp-cron.php` regelmatig oproept, anders komen herinneringen en de vraag *Was je aanwezig?* te laat.
+
+### Opbouw van de code
+
+| Map of bestand | Inhoud |
+|---|---|
+| `khzs-leden.php` | opstart, versie (`VERSIE`, `DB_VERSIE`), laadt de kern en de actieve modules, geplande taken |
+| `includes/` | de kern: rollen (`kern.php`, `rollen.php`), ploegen, database, routes en menu (`app.php`), push, backup, AVG, PWA, instellingen (`admin.php`), updates (`update.php`), demo |
+| `modules/<id>/` | per module: `db.php` (tabellen, altijd geladen zodat de gegevens bewaard blijven), `module.php` (routes, menu, taken; enkel als de module aanstaat), eigen code en `views/` |
+| `views/`, `assets/` | sjablonen van de kern, `app.css` en de iconen |
+
+Een module haakt in via de filters `khzs_routes`, `khzs_menu`, `khzs_tabellen`, `khzs_voorkeuren` en `khzs_taken`, en heeft een regel in `modules()` in `includes/kern.php`. Een module met eigen tabellen heeft een eigen versie (`TR_DB_VERSIE`, `COM_DB_VERSIE`). Welke modules aanstaan, kies je in *Instellingen → KHZS Leden*.
 
 ## Naam en iconen
 
-- De app heet **KHZS Leden** (titel, app op de gsm, mails). Het adres blijft `https://inschrijvingen.khzs.be`.
-- App-iconen: het HZS-logo met *Leden* eronder. Opnieuw maken met `python3 tools/logo/maak_iconen.py` (schrijft naar `static/img/` en naar de WordPress-plugin).
-- Een zwemmer kan bij meerdere accounts horen: het eerste in `account`, de andere in `extra_accounts` (migratie `0011_zwemmer_accounts`). Koppelcodes: 8 tekens, 7 dagen geldig, max. 10 foute pogingen per uur.
-- **Webshop**: de knop naar de webshop van de club komt uit `CLUB_WEBSHOP` in `/etc/khzs.env` (standaard de clubpagina bij Robsport; leeg = geen knop).
+- De app heet **KHZS Leden** (titel, app op de gsm, mails). Interne namen bleven: namespace `KHZS`, tabellen en opties met `khzs_`.
+- App-iconen: het HZS-logo met *Leden* eronder. Opnieuw maken met `python3 tools/logo/maak_iconen.py`; de iconen van de demo (met een lint "DEMO") met `tools/logo/maak_demo_iconen.py`.
+- **Webshop**: de knop naar de clubwinkel komt uit de instelling *Webshop* (optie `khzs_webshop`; leeg = geen knop).
 
 ## Rollen en ploegen
 
-- **Rollen** (`inschrijvingen/rollen.py`, migratie `0012_rollen`): beheerder, sportsecretaris, trainer (competitie), trainer zwemschool, bestuurder, ouder, zwemmer. Een account heeft er nul of meer (model `Rol`); de rechten tellen samen. `Profiel.rol` is de hoogste rol (*hoofdrol*), enkel voor weergave en oude backups. Rechten controleer je met `heeft_rol(user, *rollen)`; de groepen staan in `Profiel` (`STAF`, `SECRETARIAAT`, `ROLBEHEER`, `PLOEGBEHEER`, `ALLE_PLOEGEN`, `TRAINERS`, `GEZIN`).
-- **Rolaanvragen** (`Rolaanvraag`): zwemmer en ouder krijg je meteen; trainer, bestuurder en sportsecretaris keurt `ROLBEHEER` goed, af of geeft een andere rol. Beheerder kan je niet aanvragen.
-- **Trainer zwemschool** (migratie `0014_trainer_zwemschool`): ziet geen wedstrijden (`rollen.zonder_wedstrijden()`, start op *Ploegen*), wel de ploegen van de zwemschool.
-- **Ploegen** (`inschrijvingen/ploegen.py`, modellen `Ploeg` met `soort` en `trainers`, en `PloegLid`, migratie `0013_ploegen`): de zwemmer of ouder vraagt aan, een trainer van de ploeg of `PLOEGBEHEER` keurt goed. Hulpfuncties voor wie bij een ploeg hoort: `zwemmers_van`, `accounts_van`, `lezers_van`, `zichtbare_ploegen`.
-- **Stappenplan** (`/welkom/`): na de registratie *Zwem je zelf?*, *Heb je kinderen die zwemmen?* en *Help je mee bij de club?*. Een nieuw account start zonder rol; het allereerste account van een installatie wordt sportsecretaris.
-- **Pushmeldingen**: enkel Web Push (VAPID). Voorkeuren in `Profiel.push_*`: nieuwe wedstrijd, deadline, wijziging, nieuwe inschrijving (staf), rolaanvraag (bestuur), ploegaanvraag (staf) en beslissing over een aanvraag.
+- **Rollen**, van hoog naar laag: beheerder, sportsecretaris, trainer (competitie), trainer zwemschool, bestuurder, ouder, zwemmer. Een account heeft er nul of meer; de rechten tellen samen. Ze staan in de user meta `khzs_rollen`, de hoogste rol (*hoofdrol*, enkel voor weergave) in `khzs_rol`. Elke WordPress-beheerder is ook beheerder in de app.
+- **Penningmeester** is geen rol maar een vlag (`khzs_penningmeester`) die een beheerder zet. De penningmeester ziet *Verloning*.
+- **Rolaanvragen** (tabel `khzs_rolaanvragen`): zwemmer en ouder krijg je meteen. Een aanvraag voor trainer, bestuurder of sportsecretaris keurt het bestuur, het sportsecretariaat of de beheerder goed of af, of ze geven een andere rol. Beheerder kan je niet aanvragen.
+- **Trainer zwemschool** (sleutel `trainer_zwemschool`): wie enkel die rol heeft, ziet geen wedstrijden en start bij *Trainingen* (`zonder_wedstrijden()` in `includes/kern.php`). Wedstrijdrechten lopen via `STAF` (zonder zwemschool), de module Trainers via `TR_STAF` (beide soorten).
+- **Ploegen** (`khzs_ploegen`, `khzs_ploeg_trainers`, `khzs_ploegleden`) horen bij de competitie of bij de zwemschool (kolom `soort`). De zwemmer of ouder vraagt een ploeg aan; een trainer van die ploeg of het bestuur keurt goed. Trainers van de competitie, bestuur en beheer zien alle ploegen, een trainer van de zwemschool de ploegen van de zwemschool en de eigen ploegen, leden enkel die van hun zwemmers.
+- **Stappenplan** (`/leden/welkom/`): na de registratie *Zwem je zelf?*, *Heb je kinderen die zwemmen?* en *Help je mee bij de club?*. Een nieuw account start zonder rol; zwemmer of ouder volgt uit de antwoorden.
+- **Zwemmer bij meerdere accounts**: met een koppelcode van 8 tekens, 7 dagen geldig, hoogstens 10 foute pogingen per uur.
+- **Pushmeldingen**: enkel Web Push. Elke soort melding heeft een eigen schakelaar bij *Meldingen* (user meta `khzs_push_*`).
 
 ## Lenex
 
-- Import: `.lxf` (zip) en `.lef` (XML), Lenex 2.x en 3.0. Veilig ingelezen met `defusedxml`.
+- Import: `.lxf` (zip) en `.lef` (XML), Lenex 2.x en 3.0 (`modules/inschrijvingen/lenex.php`). Het XML wordt ingelezen zonder netwerktoegang (`LIBXML_NONET`).
 - Limietlijsten worden gelezen onder `MEET` en onder `LENEX` (SPLASH).
 - Niet inschrijfbaar: finales, halve finales en swim-offs (`preveventid` of `round`), aflossingen en onbekende slagen.
 - Export: Lenex 3.0 met `CLUB → ATHLETES → ENTRIES` (`eventid`, `entrytime`, `entrycourse`).
+- Tijden worden bewaard als gehele honderdsten, bedragen in cent.
 
-## Uitrol en updates
+## Releases, updates en backup
 
-- De container installeert zichzelf bij de eerste start (`deploy/firstboot.sh`): code van GitHub, Postgres, nginx, cloudflared.
-- `khzs-update.timer` haalt elke 10 minuten nieuwe commits op `main` op en installeert ze (`deploy/auto_update.sh`). Mislukt de update, dan gaat de vorige versie terug online.
-- `khzs-herinneringen.timer`: elke dag om 18:00 de deadline-herinneringen.
-- Backup: `khzs-backup.timer` maakt elke nacht om 02:30 een volledige app-backup (zip: `dumpdata` + media) in `/opt/khzs/backups/app` (30 dagen). Daarnaast om 03:15 een `pg_dump` in `/opt/khzs/backups/pg`. Beheer via `/backup/` (enkel de rol Beheerder) of `manage.py backup`.
-- Instellingen en geheimen: `/etc/khzs.env` (niet in git). SMTP invullen voor de mails bij een vergeten wachtwoord.
+De plugin haalt nieuwe versies zelf op uit de **GitHub-releases** van de repo (`includes/update.php`). Enkel de eerste installatie upload je met de hand (*Plugins → Nieuwe plugin → Plugin uploaden*, met de zip van `wordpress/bouw.sh`).
+
+Een nieuwe versie uitbrengen:
+
+1. Verhoog de versie in `wordpress/khzs-leden/khzs-leden.php`, op de regel `Version:` én bij `const VERSIE`.
+2. Laat de tests slagen en merge naar `main` (enkel na akkoord: de demo neemt `main` meteen over).
+3. `git tag plugin-vX.Y.Z && git push origin plugin-vX.Y.Z`
+
+De GitHub Action `.github/workflows/plugin-release.yml` controleert dat de tag en beide versies gelijk zijn, bouwt `khzs-leden.zip` en maakt de release. De plugin vraagt hoogstens om de 6 uur de laatste release met een tag `plugin-v…` en de bijlage `khzs-leden.zip` op; concepten en pre-releases tellen niet. WordPress toont de update zoals bij elke andere plugin. Zet in de pluginlijst **Automatische updates inschakelen** aan, dan installeert WordPress ze vanzelf.
+
+**Backup**: elke nacht om 02:30 een zip met de gegevens van de app en de opgeladen bestanden, 30 dagen bewaard in de privémap. Beheer via het menu *Backup* in de app (enkel de rol Beheerder). De backup bevat de WordPress-accounts zelf niet: neem daarvoor ook een backup van de hele site.
 
 ## Privacy (AVG)
 
-- **Privacyverklaring** op `/privacy/` (sjabloon `templates/privacy.html`), zonder aanmelden te lezen en gelinkt vanaf de aanmeldpagina, de registratie en *Uitleg*. **Het is een sjabloon: laat het juridisch nakijken door de club.**
-- **Gegevens van de club** in `/etc/khzs.env`:
+- **Privacyverklaring** op `/leden/privacy/` (sjabloon `views/privacy.php`), zonder aanmelden te lezen en gelinkt vanaf *Aanmelden*, *Profiel aanmaken* en *Uitleg*. **Het is een sjabloon: laat het juridisch nakijken door de club.**
+- **Gegevens van de club** in wp-admin, *Instellingen → KHZS Leden → Privacyverklaring (AVG)*:
 
-  | Variabele | Inhoud |
+  | Veld | Inhoud |
   |---|---|
-  | `PRIVACY_VERANTWOORDELIJKE` | juridische naam van de club (leeg = `CLUB_NAAM`) |
-  | `PRIVACY_ADRES` | maatschappelijke zetel |
-  | `PRIVACY_ONDERNEMINGSNUMMER` | optioneel |
-  | `PRIVACY_EMAIL` | contact voor privacyvragen |
-  | `PRIVACY_VERSIE` | standaard `2026-11-14`; verander het na een inhoudelijke wijziging, dan krijgen leden een melding |
-  | `PRIVACY_EXTRA` | optionele aanvullende tekst onderaan |
+  | Verwerkingsverantwoordelijke | juridische naam van de club (leeg = de clubnaam) |
+  | Adres van de club | maatschappelijke zetel |
+  | Ondernemingsnummer | optioneel |
+  | Contact voor privacyvragen | e-mailadres voor vragen en verzoeken |
+  | Versie van de privacyverklaring | standaard `2026-11-14`; verander ze na een inhoudelijke wijziging, dan krijgen de leden een melding |
+  | Aanvullende tekst | optioneel, onderaan de verklaring |
 
-  Na een wijziging: `systemctl restart khzs`.
-- **Akkoord**: een vinkje bij de registratie (`Profiel.privacy_akkoord` en `privacy_versie`). Wie de huidige versie nog niet aanvaardde, ziet bovenaan een melding.
-- **Toestemming van een ouder** voor een zwemmer jonger dan 18 jaar, bij het toevoegen (`Zwemmer.toestemming_op` en `toestemming_door`, migratie `0015_avg`). Voor bestaande minderjarige zwemmers vraagt de zwemmerpagina die toestemming achteraf.
-- **Mijn gegevens** (`/privacy/mijn-gegevens/`, link bij *Meldingen*): alles downloaden als JSON, en het account verwijderen (wachtwoord en het woord VERWIJDER). Gedeelde zwemmers gaan naar het andere account, de andere verdwijnen mee. Accounts met toegang tot `/beheer/` verwijder je niet zelf.
-- **Opkuis**: `manage.py opkuis` draait elke dag mee met `manage.py herinneringen` (de bestaande timer). Ze wist meldingen, behandelde aanvragen en het logboek van herinneringen na 365 dagen, pushabonnementen van accounts die 365 dagen niet aanmeldden, verlopen koppelcodes en verlopen sessies. Termijnen in `inschrijvingen/avg.py`.
-- **Cookies**: enkel strikt noodzakelijk (`sessionid` 90 dagen, `csrftoken`, `messages`), plus de lokale opslag `thema` en de cache van de service worker. Geen trackers, dus geen cookiebanner.
-- **Logboeken**: nginx en gunicorn bewaren IP-adressen volgens logrotate (op Debian 14 dagen).
-
-## Gegevens naar WordPress
-
-`manage.py export_wordpress --uit export.zip` maakt een zip in het backupformaat van de plugin, met accounts, rollen en aanvragen, ploegen, zwemmers, tijden, wedstrijden, inschrijvingen, het privacy-akkoord en de bestanden. In WordPress zet je die terug via *Backup → Backup terugzetten*. Bestaande wachtwoorden blijven werken.
-
-**Regel**: zolang Django in productie is, horen wijzigingen aan de inschrijvingsregels in `inschrijvingen/regels.py` én in `wordpress/khzs-leden/modules/inschrijvingen/regels.php`.
+- **Akkoord**: een vinkje bij de registratie (user meta `khzs_privacy_akkoord` en `khzs_privacy_versie`). Wie de huidige versie nog niet aanvaardde, ziet bovenaan een melding.
+- **Toestemming van een ouder of voogd** voor een zwemmer jonger dan 18 jaar, bij het toevoegen (`toestemming_op` en `toestemming_door` bij de zwemmer). Voor bestaande minderjarige zwemmers vraagt de zwemmerpagina die toestemming achteraf.
+- **Mijn gegevens** (`/leden/privacy/mijn-gegevens/`, link bij *Meldingen*): alles downloaden als JSON, en het account verwijderen (wachtwoord en het woord VERWIJDER). Gedeelde zwemmers blijven bij het andere account, de andere verdwijnen mee. Wie trainingen gaf of een vergoeding kreeg, wordt *afgesloten* in plaats van verwijderd (bewaarplicht van de boekhouding, 10 jaar). Beheerders van de website verwijderen hun account niet zelf. Ook *Extra → Persoonsgegevens exporteren* van WordPress neemt de gegevens van de app mee.
+- **Opkuis** (WP-Cron `khzs_opkuis`, elke dag om 03:00): meldingen, behandelde rolaanvragen, afgekeurde ploegaanvragen en het logboek van herinneringen na 365 dagen; pushabonnementen van accounts die 365 dagen niet aanmeldden; berichten (behalve vastgepinde) en aankondigingen na 2 jaar; verlopen koppelcodes; afgesloten accounts na hun bewaartermijn. Termijnen in `includes/avg.php`.
+- **Cookies**: enkel strikt noodzakelijke (aanmelden van WordPress, `khzs_f` voor een melding na afmelden), plus de lokale opslag voor het thema en *Niet nu* bij de installatiemelding. Geen trackers, dus geen cookiebanner voor de app. De rest van de website (thema, andere plugins) valt daarbuiten.
+- **Logboeken** met IP-adressen houdt de hosting van de website bij.
 
 ## Documentatie bijwerken
 
-```
-.venv/bin/python docs/demo_screenshots.py   # enkel nodig voor de schermen van de WordPress-plugin (wp-*.png)
-.venv/bin/python docs/build.py              # Windows: .venv/Scripts/python docs/build.py (zet PYTHONUTF8=1)
-```
+    pip install -r docs/requirements.txt          # playwright en markdown
+    python -m playwright install chromium
+    python docs/demo_screenshots.py               # screenshots van een lokale demo
+    python docs/build.py                          # PDF's in docs/pdf/ (Windows: zet PYTHONUTF8=1)
 
-- `docs/build.py` start de Django-app met demodata (plus ploegen, een bestuurder, een rolaanvraag en een nieuw account voor het stappenplan), maakt de screenshots opnieuw (gsm + pc, licht + donker) en bouwt de PDF's in `docs/pdf/`, met de bundel `KHZS-Leden-documentatie.pdf`.
-- `docs/demo_screenshots.py` maakt de screenshots van schermen die enkel in de plugin bestaan (berichten, trainingen, aanwezigheid, verloning) van een **lokale** demo-installatie (`wordpress/demo/`, Docker, standaard `http://localhost:8095/leden-demo`).
-- De teksten staan in `docs/bronnen/*.md`. Wat enkel in de plugin bestaat, staat in een blok `<div class="wp" markdown="1">` (blauw kader in de PDF).
-
-## Instructiefilmpjes
-
-```
-.venv/bin/python docs/video.py            # alle drie, of: docs/video.py zwemmer
-```
-
-Het script (macOS en Windows; met Piper is geen macOS-stem nodig) start de app met demodata en neemt met Playwright een gescripte rondleiding per rol op. De voice-over komt van de Vlaamse stem *nathalie* van Piper (lokaal, open source, licentie CC0; het model wordt automatisch gedownload, met de macOS-stem *Ellen* als reserve), en ffmpeg (`imageio-ffmpeg`) voegt beeld, stem en ondertitels samen tot `docs/video/<rol>.mp4`, met `.srt` en `.vtt`. Er zijn een geanimeerd splashscreen, hoofdstukkaarten en zachte overgangen. **Andere stem (bv. Artlist):** `docs/video.py --script` exporteert de tekst per filmpje. Bewaar de gegenereerde audio in `docs/video/stem/<rol>.mp3`, en `docs/stem.py` knipt die per stap: faster-whisper geeft de woordtijden, difflib lijnt ze uit met het script. Stappen die niet gevonden worden, vallen terug op de standaardstem. Meer uitleg in `docs/video/stem/LEESMIJ.md`.
-
-De app toont de filmpjes en PDF's op `/uitleg/`: ze worden via `STATICFILES_DIRS` aangeboden als `/static/video/` en `/static/docs/`.
-
-De filmpjes tonen nog de registratie in één scherm, van vóór het stappenplan, en nog niets van de rollen, ploegen en de modules van de plugin. `docs/video.py` moet bijgewerkt worden voor je ze opnieuw maakt.
+- De teksten staan in `docs/bronnen/*.md`. `docs/build.py` maakt er per rol een handleiding, de onepagers, deze technische documentatie en de bundel `KHZS-Leden-documentatie.pdf` van.
+- `docs/demo_screenshots.py` maakt de screenshots (`docs/screenshots/wp-*.png`) van een **lokale** demo-installatie (`wordpress/demo/`, Docker, standaard `http://localhost:8095/leden-demo`; een ander adres met `KHZS_DEMO_URL`). Een deel van de screenshots van de inschrijvingen is ouder, maar de schermen zijn gelijk.
+- Met `wordpress/bouw.sh --met-uitleg` komen de PDF's en de instructiefilmpjes mee in de zip; de app toont ze dan onder *Uitleg*. De filmpjes zijn verouderd (registratie in één scherm, nog geen rollen, ploegen of modules) en moeten opnieuw opgenomen worden op de demo.
 
 ## Tests
 
-```
-.venv/bin/python manage.py test inschrijvingen     # 125 tests
-```
+`wordpress/tests/test_e2e.py` (152 scenario's) doet echte HTTP-verzoeken naar een testsite met de plugin, MariaDB en The Events Calendar:
 
-De end-to-endtests van de WordPress-plugin staan in `wordpress/tests/test_e2e.py` (152 tests, zie `wordpress/README.md`).
+    wordpress/tests/testsite.sh                              # testsite op http://localhost:8080
+    KHZS_URL=http://localhost:8080 python3 wordpress/tests/test_e2e.py
 
-## Demo-accounts (testfase)
+- `testsite.sh` vraagt `php`, `composer` en `mariadb-server`; op Windows draai je het in een Docker-container (Debian, PHP 8.x) met LF-regeleindes.
+- De testsite gebruikt de mu-plugin `tests/khzs-test-helper.php` (onder meer de header `X-Vandaag` om een andere datum na te bootsen). **Zet die helper nooit op een echte site.**
+- Zonder The Events Calendar (`KHZS_TEC=0`) vallen de kalendertests weg; zonder Node de tests voor het eigen domein.
+
+## Demo
+
+Een demo met alle modules staat op **https://khzs.be/leden-demo/**. Ze draait op een aparte WordPress-installatie, los van de site van de club (`wordpress/demo/`), volgt `main` automatisch en zet zichzelf elke nacht en na elke update terug naar de begintoestand. Er gaan geen pushmeldingen of mails uit, en registreren of een backup terugzetten kan er niet.
 
 | Gebruiker | Rol | Wachtwoord |
 |---|---|---|
-| `sportsec1`, `sportsec2` | Sportsecretaris | `demo` |
-| `trainer1`, `trainer2` | Trainer | `demo` |
-| `zwemmer1` (ouder Ann, kinderen Lien 2013 en Noor 2015), `zwemmer2` (Bram, 2011) | Zwemmer | `demo` |
-| `zwemmer3` … `zwemmer6` (gezinnen Vermeulen, Claes, Maes, Wouters) | Zwemmer | `demo` |
+| `demo` | alle rollen: beheerder, trainer, penningmeester, ouder van drie kinderen en zelf zwemmer | `demo` |
+| `ouder` | ouder van twee kinderen | `ouder` |
+| `zwemmer` | zwemster met een eigen account | `zwemmer` |
+| `trainer` | trainer van Competitie 2 | `trainer` |
+| `bestuur` | bestuurder | `bestuur` |
+| `katrien`, `lotte`, `nina`, `koen` … | sportsecretaris, trainers van de competitie en de zwemschool, ouders | `demo` |
 
-`manage.py demodata` (enkel met `DJANGO_DEBUG=1`) maakt deze accounts, het beheerdersaccount `admin` met wachtwoord `demo` en een wedstrijd met inschrijvingen. Een demo van de WordPress-plugin, met alle modules en accounts per rol, staat op https://khzs.be/leden-demo/ (zie `wordpress/README.md`).
-
-**Demo-wedstrijden** (`manage.py demo_wedstrijden`): twee voorbije wedstrijden met doorgestuurde inschrijvingen en verwerkte uitslagen, twee open wedstrijden en één die nog niet open is. De programma's zijn gebaseerd op voorprogramma's van zwemfed.be (Regiocup Bree, Sprintcup KLSVZ, Kerstprijs ZCT). Verwijderen: `manage.py demo_wedstrijden --verwijder`.
-
-Het beheerdersaccount **`admin`** is geen demo-account: het heeft een sterk wachtwoord (`manage.py beheerder` maakt of herstelt het).
-
-> **Verwijder of wijzig deze accounts voor er echte zwemmersgegevens in komen**:
-> `manage.py demo_accounts --verwijder`. Het beheer-paneel staat op `/beheer/`.
+Alle personen in de demo zijn verzonnen. De ploegen en trainingsuren komen van www.khzs.be; de datums hangen af van vandaag, zodat de demo actueel blijft.

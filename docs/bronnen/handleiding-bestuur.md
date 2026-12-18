@@ -1,10 +1,8 @@
 # Handleiding bestuur
 
-Als **bestuurder** beheer je de leden van de club: je behandelt aanvragen voor rollen en ploegen en beheert de ploegen. In de WordPress-versie van de app volg je ook de trainers op en beheer je de berichten.
+Als **bestuurder** beheer je de leden van de club: je behandelt aanvragen voor rollen en ploegen en beheert de ploegen. Je volgt ook de trainers op en beheert de berichten.
 
 > De rol *bestuurder* geeft geen toegang tot wedstrijden, inschrijvingen, uitslagen of backups. Ben je ook trainer, sportsecretaris of ouder, dan heb je die rechten erbij: de rechten van al je rollen tellen samen.
-
-> Onderdelen in een **blauw kader** bestaan enkel in de **WordPress-versie** van de app (op de website van de club).
 
 ## 1. De rol bestuurder krijgen
 
@@ -17,6 +15,7 @@ Als **bestuurder** beheer je de leden van de club: je behandelt aanvragen voor r
 Onder **Gebruikers** (in het menu staat een getal als er aanvragen wachten) zie je alle accounts met hun rollen.
 
 **Rolaanvragen** staan bovenaan. Per aanvraag:
+
 - **Goedkeuren**: het lid krijgt de rol;
 - **Afkeuren**: vul een reden in, het lid ziet die;
 - **Deze rol geven**: geef een andere rol in de plaats (bv. *Trainer zwemschool* in plaats van *Trainer competitie*).
@@ -28,9 +27,9 @@ Het lid krijgt een melding in de app en een pushmelding.
 | Rol | Kan |
 |---|---|
 | Zwemmer, ouder | eigen zwemmers, inschrijven, ploeg kiezen (krijg je zonder goedkeuring) |
-| Trainer competitie | inschrijvingen nakijken, uitslagen, ploegen; trainingen (WordPress) |
-| Trainer zwemschool | ploegen van de zwemschool; trainingen (WordPress); geen wedstrijden |
-| Bestuurder | gebruikers en rollen, ploegen; trainers en berichten (WordPress) |
+| Trainer competitie | inschrijvingen nakijken, uitslagen, ploegen, trainingen |
+| Trainer zwemschool | ploegen van de zwemschool, trainingen; geen wedstrijden |
+| Bestuurder | gebruikers en rollen, ploegen, trainers en berichten |
 | Sportsecretaris | wedstrijden, export, gebruikers en rollen, ploegen |
 | Beheerder | alles, plus backup en instellingen |
 
@@ -51,8 +50,6 @@ Trainers, bestuur en sportsecretariaat zien alle ploegen; zwemmers en ouders enk
 
 ## 4. Trainers opvolgen
 
-<div class="wp" markdown="1">
-
 Onder **Trainingen → Overzicht trainers** zie je per maand per trainer het schema, het aantal trainingen aanwezig, niet aanwezig en *niet bevestigd*, en de uren.
 
 - Per trainer: alle trainingen van de maand met **Aanwezig** / **Niet aanwezig**, en *Alle niet bevestigde als aanwezig bevestigen*.
@@ -63,6 +60,7 @@ Onder **Trainingen → Overzicht trainers** zie je per maand per trainer het sch
 ![pc overzicht trainers](../screenshots/wp-overzicht-trainers.png)
 
 **Trainingen beheren** (bestuur en sportsecretariaat):
+
 - het **rooster**: vaste trainingen per week met dag, uur, plaats, periode en de **ploegen** van de training;
 - **seizoenen** (begin en einde): buiten een seizoen zijn er geen trainingen;
 - **verlof en afgelast** (vakantie, verlof, zwembad dicht…) voor alle trainingen, voor **één ploeg** of voor één training. De trainers van de trainingen die wegvallen, krijgen één melding.
@@ -70,6 +68,7 @@ Onder **Trainingen → Overzicht trainers** zie je per maand per trainer het sch
 ![pc trainingen beheren](../screenshots/wp-trainingen-beheren.png)
 
 **Verloning** is er voor de **penningmeester** (een vlag die de beheerder zet; de penningmeester kan ook ouder zijn):
+
 - een **tarief** per trainer, per uur of per training, met *geldig vanaf*;
 - per maand de trainingen, uren en bedragen, met *niet bevestigd* apart;
 - **✓ Uitbetaald** per trainer en maand; een latere wijziging toont *gewijzigd na uitbetaling*;
@@ -81,11 +80,7 @@ De **kalender** en de **statistiek van de zwemmers** (*🏊 Zwemmers*) tonen voo
 
 ![pc kalender](../screenshots/wp-kalender.png)
 
-</div>
-
 ## 5. Berichten en aankondigingen
-
-<div class="wp" markdown="1">
 
 - **⚙ Kanalen beheren** (bestuur, sportsecretariaat, beheer): secties maken en hernoemen, extra kanalen maken met wie ze ziet: *Alle leden*, *Leden van de competitie*, *Leden van de zwemschool*, *Eén ploeg* of *Enkel trainers en bestuur*. Ploegkanalen en wedstrijdthreads maakt de app zelf.
 - In elk kanaal: posten, vastpinnen, threads starten en berichten van anderen verwijderen.
@@ -101,11 +96,10 @@ De **kalender** en de **statistiek van de zwemmers** (*🏊 Zwemmers*) tonen voo
 
 </div>
 
-</div>
-
 ## 6. Meldingen voor het bestuur
 
 Zet onder **Meldingen** aan:
+
 - *(bestuur) Nieuwe rolaanvraag om te behandelen*;
 - *(staf) Nieuwe ploegaanvraag om te behandelen*;
-- in WordPress de meldingen van de berichten.
+- de meldingen van de berichten (nieuw bericht, vermelding, aankondiging, vraag naar hulp).

@@ -3,15 +3,11 @@
 Met de app **KHZS Leden** schrijf je je in voor zwemwedstrijden, kies je je ploeg en volg je wat er bij de club gebeurt, vanop je gsm of computer.
 Ouders beheren alle zwemmers van het gezin vanuit één account. Gescheiden ouders kunnen dezelfde zwemmer elk vanuit hun eigen account volgen (zie stap 4).
 
-> Sommige onderdelen bestaan enkel in de **WordPress-versie** van de app (op de website van de club): *Berichten* en de aanwezigheid op trainingen. Ze staan in deze handleiding in een blauw kader.
-
 ## 1. De app installeren
 
-1. Surf op je gsm naar het adres van de app dat je van de club kreeg (nu **https://inschrijvingen.khzs.be**).
+1. Surf op je gsm naar **https://www.khzs.be/leden/**. Op de website van de club tik je ook op de melding *Installeer de app KHZS Leden*.
 2. **iPhone:** tik op Delen ⬆ → *Zet op beginscherm*. **Android:** tik op *Installeer als app* (of ⋮ → *App installeren*).
 3. Open voortaan de app via het icoon **KHZS Leden** op je beginscherm (het HZS-logo met *Leden* eronder).
-
-> Had je de app al geïnstalleerd onder een oudere naam? Verschijnt de nieuwe naam of het nieuwe icoon niet, verwijder de app dan van je beginscherm en zet ze er opnieuw op. Je gegevens blijven behouden.
 
 ## 2. Profiel aanmaken (één account per gezin)
 
@@ -138,8 +134,6 @@ Werd je deelname **geweigerd**? Dan zie je de reden bovenaan de wedstrijd en kan
 
 ## 11. Berichten
 
-<div class="wp" markdown="1">
-
 Onder **Berichten** praat je met je ploeg en de club, zoals in een chatapp.
 
 - **Opbouw**: secties (*Algemeen*, *Competitie*, *Zwemschool*) met daaronder kanalen. Elke ploeg heeft een eigen kanaal, en elke wedstrijd een eigen gesprek (*thread*) met de deelnemers, hun ouders en de trainers. Je ziet enkel de kanalen van je eigen ploegen en wedstrijden.
@@ -159,11 +153,7 @@ Onder **Berichten** praat je met je ploeg en de club, zoals in een chatapp.
 
 </div>
 
-</div>
-
 ## 12. Aanwezigheid op trainingen
-
-<div class="wp" markdown="1">
 
 De trainers duiden na elke training aan wie er was (eventueel met *te laat*, *vroeger weg* of *ziek*). Je hoeft zelf niets te bevestigen.
 
@@ -171,8 +161,6 @@ De trainers duiden na elke training aan wie er was (eventueel met *te laat*, *vr
 - Een zwemmer ziet enkel de eigen cijfers, een ouder die van de eigen kinderen. Van de ploeg zie je alleen het gemiddelde.
 
 ![gsm aanwezigheid](../screenshots/wp-aanwezigheid-zwemmer.png)
-
-</div>
 
 ## 13. Meldingen
 
@@ -185,7 +173,7 @@ Onder **Meldingen** zet je pushmeldingen aan op je toestel en kies je waarvoor:
 | Herinnering deadline | 1 dag voor je deadline, enkel bij *Interesse* of *Ik doe mee* |
 | Wijziging door de club | Een trainer of het secretariaat past je inschrijving aan |
 | Aanvraag behandeld | Je aanvraag voor een rol of een ploeg is goedgekeurd of afgekeurd |
-| Berichten *(WordPress)* | Nieuw bericht in je kanaal, iemand vermeldt je, nieuwe aankondiging, nieuwe vraag naar hulp |
+| Berichten | Nieuw bericht in je kanaal, iemand vermeldt je, nieuwe aankondiging, nieuwe vraag naar hulp |
 
 Meldingen komen als **pushmelding** op je gsm of computer (geen sms, mail of chatapp).
 
